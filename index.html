@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학교 행정, AI로 간소화하기</title>
+<style>
+:root{
+  --bg:#fff; --card:#fff; --ink:#4a6587; --sub:#7a8ca6; --line:#9aa9be;
+  --accent:#4a6587; --accent-soft:transparent; --blue-soft:transparent; --green-soft:transparent;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","맑은 고딕",sans-serif;word-break:keep-all}
+/* 슬라이드: 16:9 상자, 글자 크기는 상자 너비에 비례 */
+.slide{position:relative;aspect-ratio:16/9;background:var(--card);container-type:inline-size;overflow:hidden}
+.in{font-size:1.65cqw;padding:3.5em 5em;height:100%;display:flex;flex-direction:column;gap:1.1em}
+.in.center{justify-content:center;align-items:center;text-align:center}
+.num{position:absolute;right:2.2em;bottom:1.6em;color:var(--sub);font-size:1.4cqw}
+.kicker{position:absolute;left:2.2em;top:1.1em;font-size:1.15em}
+.kicker b{font-weight:800;margin-right:.5em}
+h1,h2{color:var(--ink)}
+/* 표지·마지막·목차·결론 */
+.corner{position:absolute;font-size:1.1em;letter-spacing:.05em}
+.in hr{border:0;border-top:1px solid var(--ink)}
+.in.cover{justify-content:center;padding:6em 0 0 13cqw}
+.in.cover hr{margin:1.2em 33cqw 0 -13cqw}
+.in.end{justify-content:center;padding:4em 0 0 36cqw}
+.in.end hr{margin:1.5em 0 0 -5cqw}
+.in.toc hr{margin:0;width:36em;border-color:var(--line)}
+.toc ol{list-style:none;text-align:left}
+.toc li{font-size:1.5em;line-height:2.2}
+.toc li b{display:inline-block;width:2.5em;font-weight:800}
+.toc li span{font-size:.6em;margin-left:1.2em}
+h1{font-size:3.2em;line-height:1.25;font-weight:800}
+h2{font-size:2.2em;line-height:1.3;font-weight:800}
+h3{font-size:1.25em;font-weight:700;margin-bottom:.4em}
+p,li{font-size:1.15em;line-height:1.6;font-weight:300}
+b{font-weight:700}
+ul{padding-left:1.2em}
+.sub{color:var(--sub)}
+b.hl{color:var(--accent)}
+.row{display:flex;gap:1.2em;flex:1;min-height:0}
+.row>*{flex:1}
+.box{padding:.4em .2em}
+.box:not(.a,.b,.g) h3{border-bottom:1px solid var(--line);padding-bottom:.45em;margin-bottom:.6em}
+.box.a,.box.b,.box.g{border:1px solid var(--line);padding:.8em 1.3em}
+.in.dense{gap:.7em;padding-bottom:2.2em}
+.big{font-size:2.6em;line-height:1}
+.tag{display:inline-block;font-size:.85em;font-weight:700;padding:.15em .6em;border:1px solid var(--ink);margin-bottom:.5em}
+table{width:100%;border-collapse:collapse;font-size:1.1em}
+th,td{border-bottom:1px solid var(--line);padding:.6em .7em;text-align:left;line-height:1.4}
+th{background:var(--bg);font-weight:700}
+tr.me td{background:var(--accent-soft);font-weight:600}
+table.tight{font-size:.95em}
+table.tight th,table.tight td{padding:.4em .6em}
+code,kbd{font-family:Consolas,monospace;background:#2a2723;color:#fbe9df;padding:.1em .45em;border-radius:.3em;font-size:.95em}
+.step{display:flex;gap:.9em;align-items:flex-start}
+.step .n{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center}
+.in.cap{padding:1.8em 3em 1.2em;gap:.5em}
+.in.cap h2{font-size:1.8em}
+.shot{flex:1;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 .2em .6em rgba(0,0,0,.15))}
+.bar{height:1.1em;border-radius:.3em;background:var(--accent)}
+ol.ref{padding-left:1.4em}
+ol.ref li{font-size:1em;line-height:1.55;margin-bottom:.35em}
+.q{font-size:1.3em;line-height:1.5;font-weight:600}
+.q b{color:var(--accent)}
+.qs{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding-bottom:1.5em}
+.qs hr{border-color:var(--line)}
+.qa{display:flex;gap:1.6em;align-items:center}
+.qa .big{flex:none;font-weight:800;color:var(--line)}
+.qa .q{font-size:1.7em}
+.qa .q .sub{font-size:.6em;font-weight:400}
+/* 발표 모드 */
+body.present{overflow:hidden;background:#111}
+body.present .wrap{display:none;height:100vh;align-items:center;justify-content:center;flex-direction:column}
+body.present .wrap.on{display:flex}
+body.present .slide{width:min(100vw,177.78vh)}
+/* 목록 모드 */
+body.list main{max-width:1000px;margin:0 auto;padding:80px 16px 60px;display:flex;flex-direction:column;gap:36px}
+body.list .wrap{border-radius:12px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08);cursor:pointer}
+.hint{position:fixed;left:12px;top:16px;font-size:13px;color:var(--sub)}
+body.present .hint{display:none}
+@page{size:1280px 720px;margin:0}
+@media print{.hint{display:none}body{background:#fff}body.list main{padding:0;gap:0;max-width:none}body.list .wrap{width:1280px;border-radius:0;box-shadow:none;break-after:page}}
+</style>
+</head>
+<body class="list">
+<div class="hint">슬라이드를 클릭하면 발표 모드로 시작 · ← → 이동 · Esc 목록</div>
+<main>
+
+<!-- 1 표지 -->
+<div class="wrap"><section class="slide"><div class="in cover">
+  <span class="corner" style="left:1.5em;top:1.2em">교육행정 및 교직실무</span><span class="corner" style="right:1.5em;top:1.2em">컴퓨터교육과 조유연</span>
+  <h1>학교 행정, AI로 간소화하기</h1>
+  <hr>
+  <p class="sub" style="font-size:1.5em">대화만 하는 AI를 넘어, <b class="hl">나 대신 일하는 AI</b> 써보기</p>
+</div></section></div>
+
+<!-- 2 동기 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker">주제 선택 동기</div>
+  <h2>어딜 가나 AI, 그런데 정작 '어떻게 쓰는지'는?</h2>
+  <div class="row">
+    <div class="box"><h3>지금의 논의</h3><ul><li>AI가 교사·학생에게 미칠 <b>영향</b></li><li>AI 등장으로 생긴 <b>문제점과 해결 방안</b></li></ul></div>
+    <div class="box a"><h3>잘 다루지 않는 것</h3><ul><li>AI가 <b>어떻게 동작</b>하는지</li><li>실무에서 <b>어떻게 사용</b>하는지</li><li>→ 일부 사람만 알고 있음</li></ul></div>
+  </div>
+  <p class="sub">대부분 <b>인터넷 사이트에 접속해 대화하는 '대화형 AI'</b>만 사용</p>
+</div><div class="num">2</div></section></div>
+
+<!-- 3 목차 -->
+<div class="wrap"><section class="slide"><div class="in center toc">
+  <h2>목차</h2>
+  <hr>
+  <ol>
+    <li><b>01</b>AI 에이전트란?<span class="sub">대화형 AI와 무엇이 다르고, 어떻게 설치해서 쓰는가</span></li>
+    <li><b>02</b>교직실무에 활용하기<span class="sub">왜 필요한가, 어떤 업무에 어떻게 쓰는가</span></li>
+    <li><b>03</b>한계와 유의점<span class="sub">조심해야 할 것, 함께 생각해 볼 질문</span></li>
+  </ol>
+</div><div class="num">3</div></section></div>
+
+<!-- 4 웹 기반 AI vs AI 에이전트 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>01</b>AI 에이전트란?</div>
+  <h2>웹 기반 AI vs AI 에이전트</h2>
+  <div class="row">
+    <div class="box b">
+      <span class="tag">웹 기반 AI</span>
+      <h3>웹사이트에 접속해 묻고 답하는 AI</h3>
+      <ul><li>브라우저에서 ChatGPT, 클로드 등 접속</li><li>질문하기, 글 다듬기, 아이디어 얻기</li><li>결과는 화면 속 <b>글자</b>로만 받음</li><li><b>무료</b>로도 사용 가능</li></ul>
+    </div>
+    <div class="box a">
+      <span class="tag">AI 에이전트</span>
+      <h3>내 컴퓨터에서 일하는 AI</h3>
+      <ul><li>내 컴퓨터에 설치해서 사용</li><li>내 파일·문서를 <b>직접 만들고 고침</b></li><li><b class="hl">유료 구독</b>이 필요</li></ul>
+    </div>
+  </div>
+  <p class="sub">간단한 질문은 웹 기반 AI, <b>실제 결과물을 만드는 일</b>은 컴퓨터에 설치해 쓰는 AI 에이전트가 유리</p>
+</div><div class="num">4</div></section></div>
+
+<!-- 5 비유 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>01</b>AI 에이전트란?</div>
+  <h2>전화 상담원과 옆자리 비서</h2>
+  <div class="row">
+    <div class="box b"><h3>대화형 AI = 전화 상담</h3><p>"이 문서 어떻게 고치면 돼요?"<br>→ 말로 친절하게 알려줌<br>→ 실제로 고치는 건 내가 직접 해야함<br>→ 파일을 하나하나 복사해서 보여줘야 함</p></div>
+    <div class="box a"><h3>AI 에이전트 = 옆자리 비서</h3><p>"이 문서 고쳐 주세요"<br>→ 내 컴퓨터를 같이 보면서 파일을 <b>직접 열어서</b> 고침<br>→ 폴더 안 여러 파일도 한 번에 처리</p></div>
+  </div>
+</div><div class="num">5</div></section></div>
+
+<!-- 6 캡처 1 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>① 설치 파일 내려받기</h2>
+  <p>claude.com/claude-code 접속 → 왼쪽 아래 <b>Windows용 다운로드</b> 클릭 → 더블클릭해 설치</p>
+  <img class="shot" src="캡처본/1_윈도우용%20클로드코드%20다운로드.png" alt="① 설치 파일 내려받기">
+</div><div class="num">6</div></section></div>
+
+<!-- 7 캡처 2 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>② 설치한 앱 실행</h2>
+  <p>윈도우 검색창에 <b>claude</b> 입력 → 주황색 아이콘의 <b>Claude 앱</b> 실행 → 구독 계정으로 로그인</p>
+  <img class="shot" src="캡처본/2_다운받은%20클로드코드%20실행.png" alt="② 설치한 앱 실행">
+</div><div class="num">7</div></section></div>
+
+<!-- 8 캡처 3 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>③ '대화하는 AI'에서 '일하는 AI'로</h2>
+  <p>처음 뜨는 화면은 대화 모드 → 왼쪽 위 <b>&lt;/&gt; 버튼</b> 하나로 클로드 코드 화면으로 전환</p>
+  <img class="shot" src="캡처본/3_클로드코드%20앱에서%20클로드코드%20시작.png" alt="③ 클로드 코드 시작">
+</div><div class="num">8</div></section></div>
+
+<!-- 9 캡처 4 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>④ 폴더를 고르고, 평소 말투로 부탁하기</h2>
+  <p><b>'폴더 없음'</b> 버튼으로 작업 폴더 선택(처음엔 연습용 폴더) → 입력창에 "이 폴더 파일들 설명해 줘"</p>
+  <img class="shot" src="캡처본/4_클로드코드실행화면.png" alt="④ 클로드 코드 실행 화면">
+</div><div class="num">9</div></section></div>
+
+<!-- 10 왜 필요한가 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>왜 행정 업무에 AI를 써야 하는가</h2>
+  <div class="row">
+    <div class="box"><h3>수업보다 힘든 행정</h3><p>공문 확인, 계획서, 행사 운영과 결과보고, 통계 입력, 민원 대응, 각종 회의와 위원회…<br>→ <b>학생과 함께할 시간</b>이 줄어듦</p></div>
+    <div class="box g"><h3>효과가 검증되고 있음</h3><p>서울시교육청일반직노동조합·네이버클라우드 연구: 연간 약 <b>50만 건</b> 계약 행정 데이터로 질의응답 AI 검증 → 실질적 업무 경감</p></div>
+  </div>
+  <div class="box a"><p>교육부와 경기도교육청에서도 2026년 업무계획에서 교직원의 업무 및 행정을 위해 적극적으로 AI를 사용할 것을 제시</p></div>
+</div><div class="num">10</div></section></div>
+
+<!-- 11 AI 행정비서 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>교사의 어떤 일을 AI가 맡을 수 있을까</h2>
+  <table class="tight">
+    <tr><th style="width:22%">구분</th><th>AI가 초안·정리를 맡고, 교사는 확인하고 최종 판단</th></tr>
+    <tr><td><b>공문비서</b></td><td>공문 핵심 요약, 제출 기한 관리, 보고 공문 초안</td></tr>
+    <tr><td><b>문서비서</b></td><td>교육계획서·운영계획·가정통신문·학운위 자료 등 반복 문서 초안</td></tr>
+    <tr><td><b>회의비서</b></td><td>회의자료 구성, 음성기록 → 회의록, 결정 사항·후속 과제 추출</td></tr>
+    <tr><td><b>생활기록비서</b></td><td>관찰기록 바탕 생활기록부 초안, 중복·부적절 표현 점검</td></tr>
+    <tr><td><b>상담비서</b></td><td>상담 내용 요약, 학생 성장 과정 정리</td></tr>
+    <tr><td><b>민원·일정비서</b></td><td>규정에 따른 민원 1차 검토, 행사·제출 일정과 우선순위 알림</td></tr>
+  </table>
+</div><div class="num">11</div></section></div>
+
+<!-- 12 어떤 업무부터 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>어떤 업무부터, 어떻게 맡길까</h2>
+  <div class="row">
+    <div class="box a"><h3>① 형식 맞추는 데 시간이 드는 일부터</h3><ul><li>안내문·가정통신문 초안과 어조 다듬기</li><li>회의 메모 → 회의록 형식으로</li><li>흩어진 자료를 표로, 형식 바꾸기</li><li>평가계획서, 교과협의록, 지출 품의 등의 양식</li></ul></div>
+    <div class="box b"><h3>② 자주 하는 일은 지시문(프롬프트)을 저장해 두고 다시 쓰기</h3><ul><li>결과가 잘 나온 지시문을 메모장이나 파일로 저장</li><li>다음에는 날짜·대상처럼 <b>바뀐 부분만 고쳐서</b> 재사용</li><li>매번 새로 설명할 필요가 없고, 결과물의 품질도 일정</li></ul></div>
+  </div>
+</div><div class="num">12</div></section></div>
+
+<!-- 13 AI 에이전트로는 이렇게 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>업무 목적에 따른 명령어 예시</h2>
+  <div class="row">
+    <div class="box"><h3>문서 만들기</h3><p>"다음 주 현장체험학습 가정통신문을 <b>작년 양식 파일</b>에 맞춰 만들어 줘"</p></div>
+    <div class="box"><h3>자료 합치기</h3><p>"이 폴더의 수행평가 점수 파일들을 <b>하나의 엑셀</b>로 합쳐 줘"</p></div>
+  </div>
+  <div class="row">
+    <div class="box"><h3>파일 정리</h3><p>"바탕화면 파일들을 <b>학년·과목별 폴더</b>로 정리해 줘"</p></div>
+    <div class="box"><h3>회의록</h3><p>"이 회의 녹음 받아쓴 파일을 <b>학교 회의록 양식</b>으로 정리해 줘"</p></div>
+  </div>
+  <p class="sub">대화형 AI를 사용할 땐 파일을 하나씩 복사해 붙이고 답을 다시 문서에 옮겨야 했지만, AI 에이전트한테는 명령만 내리면 파일을 알아서 수정함</p>
+</div><div class="num">13</div></section></div>
+
+<!-- 14 현장 사례 -->
+<div class="wrap"><section class="slide"><div class="in dense">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>직접 들은 활용 사례</h2>
+  <div class="row">
+    <div class="box a"><h3>① 여러 번의 클릭을 버튼 하나로</h3><p style="margin-bottom:.4em">AI로 <b>크롬 확장 프로그램</b>을 직접 만들어 사용</p><ul><li><b>NEIS 휴가 상신</b>(연가·병가·41조 연수·육아시간): 복잡하고 오래 걸리는 결재 단계 → 버튼 하나로 신청</li><li><b>업무포털 결재·회계문서 품의</b>: 로딩이 느린 과제 선택, 클릭이 많은 결재라인 선택 → 단계 단순화</li></ul></div>
+    <div class="box a"><h3>② 작년 문서 + 올해 내용 = 올해 문서</h3><ul><li><b>기존</b>: 작년 문서를 복사해 수정 → 날짜·액수·시간을 잘못 적어 회수하고 재작성하는 일이 빈번</li><li><b>AI 사용 후</b>: 작년 문서와 올해 기입할 내용이 담긴 문서, 두 개를 주고 "올해 문서 작성해 줘" → 빠지는 내용 없이 바뀔 부분을 모두 반영</li></ul></div>
+  </div>
+  <p class="sub">※ NEIS·업무포털 자동화는 기관 보안 지침 확인 필요</p>
+</div><div class="num">14</div></section></div>
+
+<!-- 15 도름스 소개 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>02</b>교직실무에 활용하기</div>
+  <h2>도름스(DoRms) — 교사 AI 커뮤니티</h2>
+  <p><b>dorms.school</b> · 현직 교사들이 학교 업무를 조금이라도 줄이려고 만든 앱을 모아 두고, 서로 소통하고 공유하는 사이트</p>
+  <div class="row">
+    <div class="box"><h3>학교용 앱 공유</h3><p>교과수업, 학급경영, 생기부 등 학교에서 쓰는 앱을 바이브코딩으로 만들어 함께 공유</p></div>
+    <div class="box"><h3>현직 교사 제작</h3><p>업무를 겪어 본 교사가 만든 앱이라 학교 현장에서 사용하기 적합함</p></div>
+    <div class="box"><h3>소통과 배움</h3><p>바이브코딩을 배우고, 교육 방식에 대한 논의도 나눔</p></div>
+  </div>
+  <p class="sub">※ 바이브코딩: 코드를 직접 짜지 않고, AI에게 말로 설명해서 프로그램을 만드는 방식</p>
+</div><div class="num">15</div></section></div>
+
+<!-- 16 도름스 캡처 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>도름스 첫 화면</h2>
+  <p>교과·수업, 평가·성적처리, 생활기록부·행정, 학급경영 등 <b>분야별로 앱과 자료</b>를 찾아볼 수 있음</p>
+  <img class="shot" src="도름스.png" alt="도름스 첫 화면">
+</div><div class="num">16</div></section></div>
+
+<!-- 17 도름스 캡처 2 -->
+<div class="wrap"><section class="slide"><div class="in cap">
+  <h2>교육 토론 게시판</h2>
+  <p>'교육·AI 이야기' 게시판 — 다양한 교육적 논의와 쟁점 공유</p>
+  <img class="shot" src="도름스2.png" alt="도름스 교육·AI 이야기 게시판">
+</div><div class="num">17</div></section></div>
+
+<!-- 15 한계 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker"><b>03</b>한계와 유의점</div>
+  <h2>학교 내 AI 사용, 한계와 유의점</h2>
+  <div class="row" style="font-size:1.2em">
+    <div class="box"><h3>책임 소재</h3><p>법령 적용·예산 집행·개인정보 제공의 적정성은 AI가 대신 판단하지 못함 → <b>최종 책임은 담당자</b></p></div>
+    <div class="box"><h3>보안·개인정보</h3><p>학생들의 개인정보나 교내에서 유지되어야만 하는 내부 문서 등이 외부로 유출되지 않게 조심해야 함</p></div>
+    <div class="box"><h3>비정형 문서</h3><p>행정문서는 HWP·엑셀 첨부파일 → 구조화와 텍스트 전환이 먼저</p></div>
+  </div>
+</div><div class="num">18</div></section></div>
+
+<!-- 17 고찰 -->
+<div class="wrap"><section class="slide"><div class="in dense">
+  <div class="kicker"><b>03</b>한계와 유의점</div>
+  <h2>함께 생각해 볼 질문</h2>
+  <div class="qs">
+    <div class="qa"><span class="big">Q1</span><p class="q">AI를 도입한 뒤, 학교에서 <b>실제로 사라진 일</b>은 무엇인가?<br><span class="sub">— 기관이 자료 요구를 줄이는 등의 더 근본적인 해결책이 제시되어야 하지 않을까</span></p></div>
+    <hr>
+    <div class="qa"><span class="big">Q2</span><p class="q"><b>판단과 책임의 경계</b>를 어디에 둘 것인가?</p></div>
+  </div>
+</div><div class="num">19</div></section></div>
+
+<!-- 18 결론 -->
+<div class="wrap"><section class="slide"><div class="in center">
+  <div class="kicker">정리</div>
+  <h1 style="font-size:2.6em">더 적은 행정, 더 나은 교육</h1>
+  <p style="font-size:1.3em;max-width:34em">반복을 덜어내고 필요한 판단에 더 많은 시간을 쓰게끔 AI를 교직 행정에 활용해보자.</p>
+</div><div class="num">20</div></section></div>
+
+<!-- 19 참고문헌 -->
+<div class="wrap"><section class="slide"><div class="in">
+  <div class="kicker">참고문헌</div>
+  <h2>참고한 자료</h2>
+  <ol class="ref">
+    <li>데이터다이빙, 「강남서초교육지원청 직무별 교육행정 AI 역량 강화 연수 소개」.</li>
+    <li>윤두현, 「학교 행정업무 감축을 위한 생성형 AI 도입, 실질적 업무 경감 효과」, 교육플러스 — 서울시교육청일반직노동조합(서일노) 『생성형 AI 행정업무 활용 연구』 및 『행정실 계약 분야에 대한 생성형 AI 구현 PoC 보고서』 관련 기사.</li>
+    <li>「교육행정의 AI 전환과 지방공무원의 역할」 칼럼.</li>
+    <li>「AI 시대 교육행정 혁신과 교사 전용 AI 행정비서」 칼럼.</li>
+    <li>「교사 업무 효율을 높이는 AI 도구 도입 사례」.</li>
+    <li>필로소피 AI 교육, 「교사의 반복적인 행정업무를 AI로 줄일 수 있을까요?」 (2026.11.06.).</li>
+    <li>교육부, 『2026년 업무계획』 (2025.12.12.) · 경기도교육청, 『2026년 경기교육 주요업무계획』 (2026.01.).</li>
+    <li>Anthropic, Claude Code 공식 안내 페이지 (claude.com/claude-code) — 설치 화면 캡처.</li>
+    <li>DoRms(도름스), 교사 AI 커뮤니티 (dorms.school) — 사이트 화면 캡처.</li>
+  </ol>
+  <p class="sub" style="margin-top:auto">※ 1~6번은 자료조사 문서(자료조사.docx)에 원문을 수록했습니다.</p>
+</div><div class="num">21</div></section></div>
+
+<!-- 20 끝 -->
+<div class="wrap"><section class="slide"><div class="in end">
+  <span class="corner" style="left:1.5em;bottom:1.2em">교육행정 및 교직실무</span><span class="corner" style="right:1.5em;bottom:1.2em">컴퓨터교육과 조유연</span>
+  <h1>감사합니다</h1>
+  <hr>
+  <p class="sub" style="font-size:1.4em">질문 받겠습니다</p>
+</div></section></div>
+
+</main>
+<script>
+const W=[...document.querySelectorAll('.wrap')],B=document.body;let i=0;
+const show=n=>{i=Math.max(0,Math.min(W.length-1,n));W.forEach((w,k)=>w.classList.toggle('on',k===i));history.replaceState(null,'','#'+(i+1))};
+const present=n=>{B.className='present';show(n);document.documentElement.requestFullscreen?.().catch(()=>{})};
+const list=()=>{B.className='list';document.fullscreenElement&&document.exitFullscreen();W[i].scrollIntoView()};
+W.forEach((w,k)=>w.querySelector('.slide').onclick=()=>B.classList.contains('list')?present(k):show(i+1));
+addEventListener('keydown',e=>{if(!B.classList.contains('present'))return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);
+  else if(e.key==='Escape')list()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&B.classList.contains('present'))list()});
+const h=parseInt(location.hash.slice(1));if(h)i=h-1,W[i]?.scrollIntoView();
+</script>
+</body>
+</html>
